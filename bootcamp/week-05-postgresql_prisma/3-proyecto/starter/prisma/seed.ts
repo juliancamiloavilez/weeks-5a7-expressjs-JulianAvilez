@@ -1,6 +1,3 @@
-// prisma/seed.ts — Datos iniciales del dominio
-// Ejecutar con: pnpm dlx prisma db seed
-
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -8,27 +5,32 @@ const prisma = new PrismaClient();
 async function main(): Promise<void> {
   console.log('🌱 Iniciando seed...');
 
-  // ============================================================
-  // TODO: Implementar el seed de tu dominio
-  //
-  // Lineamientos:
-  //   1. Limpiar datos existentes (deleteMany) para idempotencia
-  //   2. Crear registros del recurso secundario primero (si tienes relación)
-  //   3. Crear mínimo 5 registros del recurso principal
-  //   4. Usar console.log para confirmar la cantidad creada
-  //
-  // Ejemplo — Biblioteca:
-  //   await prisma.book.deleteMany();
-  //   await prisma.author.deleteMany();
-  //   const tolkien = await prisma.author.create({ data: { name: 'J.R.R. Tolkien', ... } });
-  //   const result = await prisma.book.createMany({
-  //     data: [
-  //       { title: 'El Señor de los Anillos', isbn: 'ISBN-001', authorId: tolkien.id, ... },
-  //       ...
-  //     ],
-  //   });
-  //   console.log(`✅ ${result.count} libros creados`);
-  // ============================================================
+  await prisma.maquina.deleteMany();
+  await prisma.categoria.deleteMany();
+
+  const clasicos = await prisma.categoria.create({
+    data: { nombre: 'Clásicos', descripcion: 'Máquinas arcade clásicas de los 80s (Pac-Man, Space Invaders, Donkey Kong)' },
+  });
+
+  const lucha = await prisma.categoria.create({
+    data: { nombre: 'Lucha', descripcion: 'Juegos de peleas como Street Fighter y Mortal Kombat' },
+  });
+
+  const carreras = await prisma.categoria.create({
+    data: { nombre: 'Carreras', descripcion: 'Juegos de carreras arcade como Out Run y Daytona USA' },
+  });
+
+  const maquinas = [
+    { nombre: 'Pac-Man', fabricante: 'Namco', año: 1980, precioFicha: 0.25, estado: 'activa', categoriaId: clasicos.id },
+    { nombre: 'Space Invaders', fabricante: 'Taito', año: 1978, precioFicha: 0.25, estado: 'activa', categoriaId: clasicos.id },
+    { nombre: 'Donkey Kong', fabricante: 'Nintendo', año: 1981, precioFicha: 0.25, estado: 'activa', categoriaId: clasicos.id },
+    { nombre: 'Street Fighter II', fabricante: 'Capcom', año: 1991, precioFicha: 0.50, estado: 'activa', categoriaId: lucha.id },
+    { nombre: 'Mortal Kombat II', fabricante: 'Midway', año: 1993, precioFicha: 0.50, estado: 'activa', categoriaId: lucha.id },
+    { nombre: 'Out Run', fabricante: 'Sega', año: 1986, precioFicha: 0.50, estado: 'activa', categoriaId: carreras.id },
+  ];
+
+  const result = await prisma.maquina.createMany({ data: maquinas });
+  console.log(`✅ ${result.count} máquinas creadas`);
 }
 
 main()

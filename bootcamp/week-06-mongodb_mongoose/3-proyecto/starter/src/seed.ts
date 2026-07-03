@@ -1,69 +1,80 @@
-// ============================================
-// SEED — Insertar datos de prueba
-// TODO: Adaptar nombres y datos a tu dominio
-// ============================================
-//
-// REGLA IMPORTANTE: Insertar la entidad SECUNDARIA primero,
-// luego la PRINCIPAL usando los _id de la secundaria.
-//
-// Ejemplo para Biblioteca:
-//   Paso A: Insertar Authors → obtener _id
-//   Paso B: Insertar Books con author: author._id
-
 import 'dotenv/config';
 import { connectDB, disconnectDB } from './lib/mongoose';
-import { Secondary } from './models/secondary.model';
-import { Primary } from './models/primary.model';
+import { Categoria } from './models/categoria.model';
+import { Maquina } from './models/maquina.model';
 
 async function seed(): Promise<void> {
   await connectDB();
 
-  // TODO: Limpiar colecciones (orden inverso: primary primero, luego secondary)
-  await Primary.deleteMany({});
-  await Secondary.deleteMany({});
+  await Maquina.deleteMany({});
+  await Categoria.deleteMany({});
   console.log('Collections cleared');
 
-  // TODO: Paso A — Insertar entidades secundarias y capturar _id
-  // Adapta los datos a tu dominio:
-  const [item1, item2, item3] = await Secondary.insertMany([
-    { name: 'Secundaria 1' },  // TODO: reemplazar con datos reales de tu dominio
-    { name: 'Secundaria 2' },
-    { name: 'Secundaria 3' },
+  const [accion, lucha, plataformas, deportes] = await Categoria.insertMany([
+    { name: 'Acción', description: 'Juegos de acción y disparos' },
+    { name: 'Lucha', description: 'Juegos de combate cuerpo a cuerpo' },
+    { name: 'Plataformas', description: 'Juegos de plataformas y saltos' },
+    { name: 'Deportes', description: 'Simuladores deportivos' },
   ]);
-  console.log('Secondary entities inserted');
+  console.log('Categorías insertadas');
 
-  // TODO: Paso B — Insertar entidades principales referenciando los _id
-  // Adapta los campos y valores a tu dominio:
-  await Primary.insertMany([
+  await Maquina.insertMany([
     {
-      name: 'Principal 1',          // TODO: campo real de tu dominio
-      secondary: item1._id,         // TODO: renombrar 'secondary' al campo real
-      // price: 100,                // TODO: añadir campos de tu dominio
+      name: 'Street Fighter II',
+      fabricante: 'Capcom',
+      año: 1991,
+      precioFicha: 0.50,
+      estado: 'activa',
+      categoria: lucha._id,
     },
     {
-      name: 'Principal 2',
-      secondary: item1._id,
+      name: 'Pac-Man',
+      fabricante: 'Namco',
+      año: 1980,
+      precioFicha: 0.25,
+      estado: 'activa',
+      categoria: accion._id,
     },
     {
-      name: 'Principal 3',
-      secondary: item2._id,
+      name: 'Super Mario Bros',
+      fabricante: 'Nintendo',
+      año: 1985,
+      precioFicha: 0.50,
+      estado: 'activa',
+      categoria: plataformas._id,
     },
     {
-      name: 'Principal 4',
-      secondary: item3._id,
+      name: 'Mortal Kombat II',
+      fabricante: 'Midway',
+      año: 1993,
+      precioFicha: 1.00,
+      estado: 'mantenimiento',
+      categoria: lucha._id,
     },
     {
-      name: 'Principal 5',
-      secondary: item2._id,
+      name: 'FIFA 98',
+      fabricante: 'EA Sports',
+      año: 1997,
+      precioFicha: 0.50,
+      estado: 'activa',
+      categoria: deportes._id,
+    },
+    {
+      name: 'Donkey Kong',
+      fabricante: 'Nintendo',
+      año: 1981,
+      precioFicha: 0.25,
+      estado: 'fuera_de_servicio',
+      categoria: plataformas._id,
     },
   ]);
-  console.log('Primary entities inserted');
+  console.log('Máquinas insertadas');
 
-  console.log('Seed completed successfully');
+  console.log('Seed completado exitosamente');
   await disconnectDB();
 }
 
 seed().catch((err: unknown) => {
-  console.error('Seed failed:', err);
+  console.error('Seed falló:', err);
   process.exit(1);
 });
